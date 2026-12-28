@@ -16,15 +16,15 @@ function use(nd){
   [adj,DIST]=BD[nd];
 }
 const rnd=n=>Math.floor(Math.random()*n);
-function newGame(nd,humanX,humanD,few){
+function newGame(nd,humanX,humanD,few,ship=true){
   use(nd);const n=CNT(nd),pos=[];while(pos.length<nd+1){const p=rnd(n);if(pos.every(q=>DIST[p][q]>=(pos.length===nd?3:2)))pos.push(p)}
   const x=pos.pop();
-  return{v:3,few:!!few,nd,humanX,humanD,round:0,turn:-1,x,seen:null,log:[],tk:pos.map(()=>({...TK[nd][few?1:0]})),d:pos,xt:{t:4,b:3,s:3,k:XK[nd][0],2:XK[nd][1]},dbl:0,
+  return{v:5,few:!!few,ship:!!ship,nd,humanX,humanD,round:0,turn:-1,x,seen:null,log:[],tk:pos.map(()=>({...TK[nd][few?1:0],x:ship?2:0})),d:pos,xt:{t:4,b:3,s:3,k:XK[nd][0],2:XK[nd][1]},dbl:0,
     poss:Array.from({length:n},(_,i)=>i).filter(i=>!pos.includes(i)),hist:[x],win:null};
 }
 /* Züge: [ziel, ticket]. ticket k = Black */
 function xMoves(g){use(g.nd);const o=[];for(const[v,t]of adj[g.x]){if(g.d.includes(v))continue;if(t!=='x'&&g.xt[t]>0)o.push([v,t]);if(g.xt.k>0&&!o.some(m=>m[0]===v&&m[1]==='k'))o.push([v,'k'])}return o}
-function dMoves(g,i){use(g.nd);return adj[g.d[i]].filter(([v,t])=>t!=='x'&&g.tk[i][t]>0&&!g.d.includes(v))}
+function dMoves(g,i){use(g.nd);return adj[g.d[i]].filter(([v,t])=>g.tk[i][t]>0&&!g.d.includes(v))}
 function spread(poss,tk,occ){const s=new Set();for(const p of poss)for(const[v,t]of adj[p])if((tk==='k'||t===tk)&&!occ.includes(v))s.add(v);return[...s]}
 function moveX(g,to,tk){use(g.nd);
   g.xt[tk]--;g.x=to;g.round++;g.poss=spread(g.poss,tk,g.d);
@@ -43,7 +43,7 @@ function skipD(g){
   }
 }
 function moveD(g,to,tk){
-  const i=g.turn;g.tk[i][tk]--;g.xt[tk]++;g.d[i]=to;
+  const i=g.turn;g.tk[i][tk]--;if(tk!=='x')g.xt[tk]++;g.d[i]=to;
   if(to===g.x){g.win=['d','Gefasst: '+MAP.N[to][0]+'.'];return}
   g.poss=g.poss.filter(p=>p!==to);g.turn++;skipD(g);
 }
@@ -56,14 +56,14 @@ function aiD(g){use(g.nd);
     for(const p of P){const o=DIST[p][v];a+=o;b+=Math.min(o,...seenBy.map(q=>DIST[p][q]))}
     s+=a/P.length*.55+b/P.length;
     if(g.round<rev(g)[0])s-=adj[v].length*.12;
-    s+=({t:0,b:.05,s:.15})[t]*(5/(1+g.tk[i][t]))+Math.random()*.12;
+    s+=({t:0,b:.05,s:.15,x:.25})[t]*(5/(1+g.tk[i][t]))+Math.random()*.12;
     if(s<bs){bs=s;best=[v,t]}
   }
   return best;
 }
 function xScore(g,v,poss){
   const ds=g.d.map((q,i)=>DIST[v][q]).sort((a,b)=>a-b);
-  const threat=g.d.filter((q,i)=>adj[q].some(([w,t])=>w===v&&t!=='x'&&g.tk[i][t]>0)).length;
+  const threat=g.d.filter((q,i)=>adj[q].some(([w,t])=>w===v&&g.tk[i][t]>0)).length;
   const known=1/Math.max(1,poss.length);
   return -threat*(3+9*known)+Math.min(ds[0],4)*1.3+ds.slice(0,3).reduce((a,b)=>a+Math.min(b,5),0)*.25+Math.min(poss.length,18)*.11+new Set(adj[v].map(e=>e[0]).filter(w=>!g.d.includes(w))).size*.2;
 }
@@ -89,7 +89,7 @@ const valid=(r,s)=>s==='x'||(/^d[0-4]$/.test(s)&&+s[1]<r.n);
 function person(r,name){if(r.p.length>=12)throw new Bad('Das Spiel ist voll.');const p={id:++r.ids,tok:crypto.randomBytes(16).toString('hex'),name:clean(name),at:Date.now()};r.p.push(p);r.rev++;return p}
 /* Was dieser Spieler sehen darf. Der Standort des Phantoms geht nur an das Phantom selbst. */
 function view(r,p){
-  const now=Date.now(),v={code:r.code,rev:r.rev,me:p.id,host:r.p[0].id,n:r.n,few:!!r.few,seats:r.seats,auto:Object.keys(r.auto),
+  const now=Date.now(),v={code:r.code,rev:r.rev,me:p.id,host:r.p[0].id,n:r.n,few:!!r.few,ship:r.ship,seats:r.seats,auto:Object.keys(r.auto),
     players:r.p.map(q=>({id:q.id,name:q.name,off:now-q.at>OFF})),g:null};
   if(r.g){const{x,hist,...pub}=r.g;v.g=(r.g.win||r.seats.x===p.id)?r.g:pub}
   return v;
@@ -104,7 +104,7 @@ function step(r){ // nach jedem Zug: Ende prüfen, sonst allenfalls Computer zie
 }
 const api={
   new(b){if(rooms.size>=500)throw new Bad('Gerade laufen zu viele Spiele.',503);let c;do c=Array.from({length:5},()=>ABC[crypto.randomInt(ABC.length)]).join('');while(rooms.has(c));
-    const r={code:c,n:3,seats:{},auto:{},p:[],ids:0,rev:1,g:null,at:Date.now()};rooms.set(c,r);const p=person(r,b.name);r.seats.x=p.id;return{tok:p.tok,...view(r,p)}},
+    const r={code:c,n:3,ship:true,seats:{},auto:{},p:[],ids:0,rev:1,g:null,at:Date.now()};rooms.set(c,r);const p=person(r,b.name);r.seats.x=p.id;return{tok:p.tok,...view(r,p)}},
   join(b,r){const p=person(r,b.name);if(!r.g){const f=['x','d0','d1','d2','d3','d4'].find(s=>valid(r,s)&&!r.seats[s]);if(f)r.seats[f]=p.id}return{tok:p.tok,...view(r,p)}},
   state(b,r,p){return view(r,p)},
   seat(b,r,p){if(r.g)throw new Bad('Das Spiel läuft schon.');const s=String(b.seat);if(!valid(r,s))throw new Bad('Platz gibt es nicht.');
@@ -112,7 +112,8 @@ const api={
     else{for(const k in r.seats)if(r.seats[k]===p.id&&(s==='x'||k==='x'))delete r.seats[k];r.seats[s]=p.id}r.rev++;return view(r,p)},
   size(b,r,p){host(r,p);if(r.g)throw new Bad('Das Spiel läuft schon.');const n=+b.n;if(![2,3,4,5].includes(n))throw new Bad('Ungültige Anzahl.');r.n=n;for(const k in r.seats)if(!valid(r,k))delete r.seats[k];r.rev++;return view(r,p)},
   few(b,r,p){host(r,p);if(r.g)throw new Bad('Das Spiel läuft schon.');r.few=!r.few;r.rev++;return view(r,p)},
-  start(b,r,p){host(r,p);if(r.g&&!r.g.win)throw new Bad('Das Spiel läuft schon.');r.g=newGame(r.n,true,true,r.few);r.auto={};r.rev++;step(r);return view(r,p)},
+  ship(b,r,p){host(r,p);if(r.g)throw new Bad('Das Spiel läuft schon.');r.ship=!r.ship;r.rev++;return view(r,p)},
+  start(b,r,p){host(r,p);if(r.g&&!r.g.win)throw new Bad('Das Spiel läuft schon.');r.g=newGame(r.n,true,true,r.few,r.ship);r.auto={};r.rev++;step(r);return view(r,p)},
   lobby(b,r,p){host(r,p);clearTimeout(r.timer);r.g=null;r.auto={};r.rev++;return view(r,p)},
   move(b,r,p){const g=r.g;if(!g||g.win)throw new Bad('Es läuft kein Spiel.');if(b.rev!==r.rev)throw new Bad('Das Spiel ist schon weiter.',409);const s=seatNow(r);if(r.seats[s]!==p.id)throw new Bad('Du bist nicht dran.');
     const to=b.to,tk=b.tk;if(!(g.turn<0?xMoves(g):dMoves(g,g.turn)).some(m=>m[0]===to&&m[1]===tk))throw new Bad('Dieser Zug geht nicht.');

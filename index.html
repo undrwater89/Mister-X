@@ -40,7 +40,7 @@ main{flex:1;position:relative;overflow:hidden;background:var(--land)}
 </style>
 <main><svg id="map" role="group" aria-label="Spielplan Zürich"></svg>
 <div id="key"><span><i style="background:var(--t)"></i>Taxi</span><span><i style="background:var(--b)"></i>Tram/Bus</span><span><i style="background:var(--s)"></i>S-Bahn</span><span><i style="border-top:3px dotted;height:0"></i>Schiff</span></div>
-<a id="src" href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">Luftbild © swisstopo</a><div id="zoom"><button id="zi" aria-label="Näher">+</button><button id="zo" aria-label="Weiter weg">−</button><button id="za" aria-label="Ganze Karte">⤢</button><button id="zf" aria-label="Zur aktiven Figur">◎</button></div></main>
+<a id="src" href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">Luftbild © swisstopo</a><button id="last"></button><div id="zoom"><button id="zi" aria-label="Näher">+</button><button id="zo" aria-label="Weiter weg">−</button><button id="za" aria-label="Ganze Karte">⤢</button><button id="zf" aria-label="Zur aktiven Figur">◎</button></div></main>
 <style>
 #panel{padding:10px 14px 14px;background:var(--panel);border-top:1px solid var(--line);min-height:142px;flex:none}
 #panel .in{max-width:760px;margin:auto}#msg{font-size:25px}#sub{margin:2px 0 6px;font-size:15px}
@@ -78,6 +78,10 @@ dialog{border:0;border-radius:12px;max-width:560px;padding:20px;background:var(-
 .far .et{stroke-width:6}.far .eb{stroke-width:3.4}.far .es{stroke-width:2.6;stroke-dasharray:8 4}.far #nc{stroke-width:7.6}.far .hc{stroke-width:9}.far .h.et{stroke-width:6}.far .h.eb{stroke-width:3.4}.far .h.es{stroke-width:4}
 #map text.no{font-size:12px;font-weight:700;stroke:none;fill:#0a0f16;letter-spacing:-.3px}.nd .hit{r:24px}.nd.poss .no{fill:#fff!important}#map .lb text{font-size:14px}
 .tiny .no{display:none}.tiny .dot{r:9px}.tiny .et{stroke-width:3}.tiny .eb{stroke-width:1.5}.tiny #nc{stroke-width:4.4}
+.pg{fill:none;stroke:#c57bff;stroke-width:5;animation:pg 1.8s infinite ease-out}.p2{animation-delay:.9s}@keyframes pg{from{r:22px;opacity:1}to{r:62px;opacity:0}}
+#gs text{font-size:14px!important}
+#last{position:absolute;left:8px;top:8px;max-width:calc(100% - 72px);min-height:44px;padding:5px 12px;border:2px solid #fff;border-radius:12px;background:#7a1fe0;color:#fff;font-size:14px;line-height:1.25;text-align:left;box-shadow:0 2px 8px #0008}#last small{font-size:13px}#last:disabled{background:#3a2560;border-color:#fff8;cursor:default}
+.kx{background:#0e8f8a!important;color:#fff!important}
 </style>
 <div id="all" aria-label="Karten aller Spieler"></div>
 <section id="panel" aria-live="polite"><div class="in"><h2 id="msg"></h2><p id="sub"></p><div id="bar"><p id="own"></p><div class="row" id="act"></div></div><div id="cards"></div><p id="warn"></p></div></section>
@@ -89,6 +93,9 @@ dialog{border:0;border-radius:12px;max-width:560px;padding:20px;background:var(-
 <label><input type="radio" name="m" value="d">Wir sind die Detektive, Computer flieht</label>
 <label><input type="radio" name="m" value="x">Ich bin das Phantom, Computer jagt</label></fieldset>
 <fieldset><legend>Wie viele Detektive? Mehr Detektive, grössere Karte.</legend><div id="cnt"><label><input type="radio" name="n" value="2"><span>2<small>120 Orte</small></span></label><label><input type="radio" name="n" value="3" checked><span>3<small>145 Orte</small></span></label><label><input type="radio" name="n" value="4"><span>4<small>170 Orte</small></span></label><label><input type="radio" name="n" value="5"><span>5<small>200 Orte</small></span></label></div></fieldset>
+<fieldset><legend>Wer darf aufs Schiff?</legend>
+<label><input type="radio" name="sh" value="0">Klassisch: nur das Phantom</label>
+<label><input type="radio" name="sh" value="1" checked>Auch die Detektive (je 2 Karten)</label></fieldset>
 <label><input type="checkbox" id="few">Knappe Karten (schwerer für die Detektive)</label>
 <button class="go" id="start">Neues Spiel</button><button class="alt" id="resume" hidden>Letztes Spiel weiterspielen</button></div>
 <div id="lob" hidden><h2 id="lC"></h2><p>Schick den Link an deine Freunde oder sag ihnen den Code. Tippe auf einen Platz, um ihn zu nehmen oder freizugeben. Freie Plätze spielt der Computer.</p>
@@ -100,7 +107,8 @@ dialog{border:0;border-radius:12px;max-width:560px;padding:20px;background:var(-
 <li>Das Spielfeld wächst: 120 Orte bei 2 Detektiven, 145 bei 3, 170 bei 4 und 200 bei 5. Auch die Karten sind darauf abgestimmt.</li>
 <li>Danach zieht jeder Detektiv ein Feld weit. Zwei Detektive dürfen nicht am selben Ort stehen.</li>
 <li>Jede Fahrt kostet eine Karte. Wie viele jeder hat, siehst du unter dem Plan. Mit «knapp» sind es weniger. Nachschub gibt es nicht. Verbrauchte Karten bekommt das Phantom.</li>
-<li>Das Black Ticket verrät das Verkehrsmittel nicht und gilt als einziges fürs Schiff. Mit dem Doppelzug fährt das Phantom zweimal hintereinander.</li>
+<li>Schiff: Das Phantom nimmt dafür ein Black Ticket. Vor dem Start wählt ihr, ob auch die Detektive fahren dürfen (je zwei Schiffskarten) oder wie beim klassischen Spiel nicht.</li>
+<li>Das Black Ticket verrät das Verkehrsmittel nicht. Mit dem Doppelzug fährt das Phantom zweimal hintereinander.</li>
 <li>Die Detektive gewinnen, wenn einer auf dem Feld des Phantoms landet oder es nicht mehr weg kann. Das Phantom gewinnt nach 22 Zügen oder wenn kein Detektiv mehr fahren kann.</li>
 <li>«Spuren» färbt alle Orte violett, an denen das Phantom sein könnte.</li></ul>
 <p>Plan und Linien sind vereinfacht und kein Fahrplan.</p><button class="go" id="rClose">Alles klar</button></dialog>
@@ -121,15 +129,15 @@ function use(nd){
   [adj,DIST]=BD[nd];
 }
 const rnd=n=>Math.floor(Math.random()*n);
-function newGame(nd,humanX,humanD,few){
+function newGame(nd,humanX,humanD,few,ship=true){
   use(nd);const n=CNT(nd),pos=[];while(pos.length<nd+1){const p=rnd(n);if(pos.every(q=>DIST[p][q]>=(pos.length===nd?3:2)))pos.push(p)}
   const x=pos.pop();
-  return{v:3,few:!!few,nd,humanX,humanD,round:0,turn:-1,x,seen:null,log:[],tk:pos.map(()=>({...TK[nd][few?1:0]})),d:pos,xt:{t:4,b:3,s:3,k:XK[nd][0],2:XK[nd][1]},dbl:0,
+  return{v:5,few:!!few,ship:!!ship,nd,humanX,humanD,round:0,turn:-1,x,seen:null,log:[],tk:pos.map(()=>({...TK[nd][few?1:0],x:ship?2:0})),d:pos,xt:{t:4,b:3,s:3,k:XK[nd][0],2:XK[nd][1]},dbl:0,
     poss:Array.from({length:n},(_,i)=>i).filter(i=>!pos.includes(i)),hist:[x],win:null};
 }
 /* Züge: [ziel, ticket]. ticket k = Black */
 function xMoves(g){use(g.nd);const o=[];for(const[v,t]of adj[g.x]){if(g.d.includes(v))continue;if(t!=='x'&&g.xt[t]>0)o.push([v,t]);if(g.xt.k>0&&!o.some(m=>m[0]===v&&m[1]==='k'))o.push([v,'k'])}return o}
-function dMoves(g,i){use(g.nd);return adj[g.d[i]].filter(([v,t])=>t!=='x'&&g.tk[i][t]>0&&!g.d.includes(v))}
+function dMoves(g,i){use(g.nd);return adj[g.d[i]].filter(([v,t])=>g.tk[i][t]>0&&!g.d.includes(v))}
 function spread(poss,tk,occ){const s=new Set();for(const p of poss)for(const[v,t]of adj[p])if((tk==='k'||t===tk)&&!occ.includes(v))s.add(v);return[...s]}
 function moveX(g,to,tk){use(g.nd);
   g.xt[tk]--;g.x=to;g.round++;g.poss=spread(g.poss,tk,g.d);
@@ -148,7 +156,7 @@ function skipD(g){
   }
 }
 function moveD(g,to,tk){
-  const i=g.turn;g.tk[i][tk]--;g.xt[tk]++;g.d[i]=to;
+  const i=g.turn;g.tk[i][tk]--;if(tk!=='x')g.xt[tk]++;g.d[i]=to;
   if(to===g.x){g.win=['d','Gefasst: '+MAP.N[to][0]+'.'];return}
   g.poss=g.poss.filter(p=>p!==to);g.turn++;skipD(g);
 }
@@ -161,14 +169,14 @@ function aiD(g){use(g.nd);
     for(const p of P){const o=DIST[p][v];a+=o;b+=Math.min(o,...seenBy.map(q=>DIST[p][q]))}
     s+=a/P.length*.55+b/P.length;
     if(g.round<rev(g)[0])s-=adj[v].length*.12;
-    s+=({t:0,b:.05,s:.15})[t]*(5/(1+g.tk[i][t]))+Math.random()*.12;
+    s+=({t:0,b:.05,s:.15,x:.25})[t]*(5/(1+g.tk[i][t]))+Math.random()*.12;
     if(s<bs){bs=s;best=[v,t]}
   }
   return best;
 }
 function xScore(g,v,poss){
   const ds=g.d.map((q,i)=>DIST[v][q]).sort((a,b)=>a-b);
-  const threat=g.d.filter((q,i)=>adj[q].some(([w,t])=>w===v&&t!=='x'&&g.tk[i][t]>0)).length;
+  const threat=g.d.filter((q,i)=>adj[q].some(([w,t])=>w===v&&g.tk[i][t]>0)).length;
   const known=1/Math.max(1,poss.length);
   return -threat*(3+9*known)+Math.min(ds[0],4)*1.3+ds.slice(0,3).reduce((a,b)=>a+Math.min(b,5),0)*.25+Math.min(poss.length,18)*.11+new Set(adj[v].map(e=>e[0]).filter(w=>!g.d.includes(w))).size*.2;
 }
@@ -185,7 +193,7 @@ function aiX(g){use(g.nd);
   return[best[0],best[1],dbl];
 }
 
-const $=i=>document.getElementById(i),K={t:'Taxi',b:'Tram/Bus',s:'S-Bahn',k:'Black Ticket'},G={t:'Tx',b:'Tr',s:'S',k:'?'};
+const $=i=>document.getElementById(i),K={t:'Taxi',b:'Tram/Bus',s:'S-Bahn',k:'Black Ticket',x:'Schiff'},G={t:'Tx',b:'Tr',s:'S',k:'?'};
 const DN=['Rot','Grün','Orange','Violett','Petrol'],DC=['#c4122f','#1a7f37','#c75300','#7a35c9','#00707a'];
 let g=null,sel=null,dbl=false,traces=false,veil=false,timer=0,net=null;
 const seat=()=>g.turn<0?'x':'d'+g.turn,mine=s=>net.seats[s]===net.me;
@@ -215,8 +223,8 @@ function tiles(){clearTimeout(tT);tT=setTimeout(()=>{const[w,h]=box(),dp=Math.mi
  tidy()},140)}
 function fly(x,y,z){cancelAnimationFrame(anim);const f={...cam},t0=performance.now();if(matchMedia('(prefers-reduced-motion:reduce)').matches){Object.assign(cam,{x,y,z});return draw()}
  const st=t=>{const k=Math.max(0,Math.min(1,(t-t0)/450)),e=k*(2-k);cam.x=f.x+(x-f.x)*e;cam.y=f.y+(y-f.y)*e;cam.z=f.z+(z-f.z)*e;draw();if(k<1)anim=requestAnimationFrame(st)};anim=requestAnimationFrame(st)}
-function fit(ids){const[w,h]=box(),X=ids.map(i=>MAP.N[i][1]),Y=ids.map(i=>MAP.N[i][2]),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y);const z=Math.max(.2,Math.min(1.5,(w-130)/(b-a+1),(h-150)/(d-c+1)));fly((a+b)/2+24/z,(c+d)/2+10/z,z)}
-function focusNow(){const m=moves();if(m.length)fit([cur(),...m.map(e=>e[0])]);else if(g&&g.seen!=null)fit([g.seen,...g.d]);else whole()}
+function fit(ids){const[w,h]=box(),X=ids.map(i=>MAP.N[i][1]),Y=ids.map(i=>MAP.N[i][2]),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y);const z=Math.max(.2,Math.min(1.5,(w-130)/(b-a+1),(h-195)/(d-c+1)));fly((a+b)/2+24/z,(c+d)/2-16/z,z)}
+function focusNow(){const m=moves();if(m.length)fit([cur(),...m.map(e=>e[0]),...(!xTurn()&&g.seen!=null&&rev(g).includes(g.round)?[g.seen]:[])]);else if(g&&g.seen!=null)fit([g.seen,...g.d]);else whole()}
 const ptr=new Map();let moved=0,pinch=0;
 svg.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0;pinch=0});
 window.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.hypot(dx,dy);const n=ptr.size;cam.x-=dx/cam.z/n;cam.y-=dy/cam.z/n;
@@ -226,14 +234,14 @@ svg.addEventListener('wheel',e=>{e.preventDefault();cam.z*=Math.exp(-e.deltaY*.0
 svg.addEventListener('click',e=>{if(moved>9)return;const q=svg.getBoundingClientRect(),[w,h]=box(),x=(e.clientX-q.left-w/2)/cam.z+cam.x,y=(e.clientY-q.top-h/2)/cam.z+cam.y;let b=-1,d=36;
  for(const[i]of moves()){const v=Math.hypot(MAP.N[i][1]-x,MAP.N[i][2]-y)*cam.z;if(v<d){d=v;b=i}}if(b>=0)pick(b)});
 svg.addEventListener('keydown',e=>{const n=e.target.closest('.nd');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+n.dataset.i)}});
-$('zi').onclick=()=>fly(cam.x,cam.y,cam.z*1.4);$('zo').onclick=()=>fly(cam.x,cam.y,cam.z/1.4);$('za').onclick=whole;$('zf').onclick=focusNow;
+$('zi').onclick=()=>fly(cam.x,cam.y,cam.z*1.4);$('zo').onclick=()=>fly(cam.x,cam.y,cam.z/1.4);$('za').onclick=whole;$('last').onclick=()=>{const i=showX()?g.x:g.seen;if(i!=null)fly(MAP.N[i][1],MAP.N[i][2],1)};$('zf').onclick=focusNow;
 const ro=new ResizeObserver(draw);ro.observe(svg);
 /* Spielablauf */
 const xTurn=()=>g.turn<0,human=()=>net?mine(seat()):xTurn()?g.humanX:g.humanD,cur=()=>xTurn()?g.x:g.d[g.turn];
 const moves=()=>!g||g.win||veil||!human()?[]:xTurn()?xMoves(g):dMoves(g,g.turn);
 const showX=()=>net?g.x!=null:g.win||(g.humanX&&!g.humanD)||(g.humanX&&xTurn()&&!veil);
 const save=()=>{if(!g||net)return;try{!g.win?localStorage.setItem('phantomZH',JSON.stringify(g)):localStorage.removeItem('phantomZH')}catch{}};
-const load=()=>{try{const s=JSON.parse(localStorage.getItem('phantomZH'));return s&&s.v===3?s:null}catch{return null}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem('phantomZH'));return s&&s.v===5?s:null}catch{return null}};
 function pick(i){if(moves().some(m=>m[0]===i)){sel=sel===i?null:i;paint()}}
 function next(){ // nach jedem Zug
  clearTimeout(timer);sel=null;dbl=false;save();
@@ -253,18 +261,19 @@ function hand(){veil=true;sel=null;dbl=false;save();if(xTurn()&&!xMoves(g).lengt
 $('hB').onclick=()=>{veil=false;$('cover').hidden=true;next()};
 function begin(s){g=s;traces=false;veil=false;$('cover').hidden=true;tokInit();if(g.humanX&&g.humanD)hand();else next()}
 const val=n=>document.querySelector(`input[name=${n}]:checked`).value;
-$('start').onclick=()=>{const m=val('m');begin(newGame(+val('n'),m!=='d',m!=='x',$('few').checked))};
+$('start').onclick=()=>{const m=val('m');begin(newGame(+val('n'),m!=='d',m!=='x',$('few').checked,val('sh')==='1'))};
 $('resume').onclick=()=>{const s=load();if(s)begin(s)};
 function menu(){clearTimeout(timer);save();$('lob').hidden=true;$('setup').hidden=false;$('hand').hidden=true;$('cover').hidden=false;$('resume').hidden=!load()}
 $('bNew').onclick=()=>net?leaveAsk():menu();$('bRules').onclick=()=>$('rules').showModal();$('rClose').onclick=()=>$('rules').close();
 /* Anzeige */
+const FIG=`<path d="M-21 21C-20 4-11 1 0 1S20 4 21 21Z" fill="#111827" stroke="#fff" stroke-width="3"/><circle cy="-6" r="9" fill="#f0c9a4" stroke="#fff" stroke-width="2"/><path d="M-20-9H20V-13H12L9-25H-9L-12-13H-20Z" fill="#6b2fc0" stroke="#fff" stroke-width="2.5"/>`;
 let bd=0,bb=[0,0,MAP.W,MAP.H];
 function board(nd){if(bd===nd)return;bd=nd;const n=CNT(nd),E=MAP.E.filter(e=>on(e,nd)),D=t=>E.filter(e=>t?e[2]===t:e[2]!=='x').map(path).join('');
  $('nc').setAttribute('d',D(''));for(const t of'xtbs')$('n'+t).setAttribute('d',D(t));
  nds.forEach((e,i)=>e.style.display=i<n?'':'none');lbs.forEach((e,i)=>e.style.display=i<n?'':'none');
  const P=MAP.N.slice(0,n),X=P.map(p=>p[1]),Y=P.map(p=>p[2]);bb=[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]}
 function whole(){const[w,h]=box(),z=Math.min((w-30)/(bb[2]-bb[0]),(h-70)/(bb[3]-bb[1]));fly((bb[0]+bb[2])/2,(bb[1]+bb[3])/2+10/z,z)}
-function tokInit(){board(g.nd);for(const k in at)delete at[k];$('toks').innerHTML=g.d.map((_,i)=>`<g class="tok" id="d${i}"><g class="mk"><circle class="pu" r="19" fill="none" stroke="${DC[i]}" stroke-width="3"/><path d="M0 0C-5-12-17-20-17-33A17 17 0 0 1 17-33C17-20 5-12 0 0Z" fill="${DC[i]}" stroke="#fff" stroke-width="2.8"/><text y="-26">${i+1}</text></g></g>`).join('')+`<g class="tok" id="gs"><g class="mk"><circle r="18" fill="none" stroke="#c98bff" stroke-width="4.5" stroke-dasharray="7 5"/></g></g><g class="tok" id="px"><g class="mk"><circle class="pu" r="19" fill="none" stroke="#c98bff" stroke-width="3"/><g transform="translate(0 -18)"><path d="M-21 21C-20 4-11 1 0 1S20 4 21 21Z" fill="#111827" stroke="#fff" stroke-width="3"/><circle cy="-6" r="9" fill="#f0c9a4" stroke="#fff" stroke-width="2"/><path d="M-20-9H20V-13H12L9-25H-9L-12-13H-20Z" fill="#6b2fc0" stroke="#fff" stroke-width="2.5"/></g></g></g>`}
+function tokInit(){board(g.nd);for(const k in at)delete at[k];$('toks').innerHTML=g.d.map((_,i)=>`<g class="tok" id="d${i}"><g class="mk"><circle class="pu" r="19" fill="none" stroke="${DC[i]}" stroke-width="3"/><path d="M0 0C-5-12-17-20-17-33A17 17 0 0 1 17-33C17-20 5-12 0 0Z" fill="${DC[i]}" stroke="#fff" stroke-width="2.8"/><text y="-26">${i+1}</text></g></g>`).join('')+`<g class="tok" id="gs"><g class="mk"><circle class="pg" r="20"/><circle class="pg p2" r="20"/><circle r="20" fill="none" stroke="#a63dff" stroke-width="5"/><g transform="translate(0 -30) scale(.8)" opacity=".85">${FIG}</g></g></g><g class="tok" id="px"><g class="mk"><circle class="pg" r="20"/><circle class="pg p2" r="20"/><circle r="20" fill="none" stroke="#a63dff" stroke-width="5"/><g transform="translate(0 -32) scale(1)">${FIG}</g></g></g>`}
 const on=(e,nd)=>e[3]>>(nd-2)&1,link=(a,b)=>MAP.E.filter(e=>on(e,g.nd)&&(e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a));
 function hot(m){const c=m.length?cur():-1,show=sel!=null?m.filter(e=>e[0]===sel):m,o=[];for(const[v,k]of show)for(const e of link(c,v))if(k==='k'||e[2]===k)o.push(e);
  const u=[...new Set(o)].sort((a,b)=>'xtbs'.indexOf(a[2])-'xtbs'.indexOf(b[2]));svg.classList.toggle('dim',u.length>0);
@@ -278,13 +287,13 @@ const at={};function ride(id,i){const E=$(id),from=at[id];at[id]=i;const set=(x,
 const put=(id,i)=>{const e=$(id);e.style.display=i==null?'none':'';if(i==null)at[id]=null;else if(at[id]!==i)ride(id,i)};
 const btn=(txt,cls,fn)=>{const b=document.createElement('button');b.textContent=txt;b.className=cls;b.onclick=fn;$('act').append(b)};
 /* Karten: alle sehen die Karten von allen, wie auf dem Tisch */
-const tkOf=s=>s==='x'?g.xt:g.tk[s[1]],lowOf=(s,t)=>s!=='x'&&tkOf(s)[t]>0&&tkOf(s)[t]<=2,NAME={...K,k:'Black',2:'2× Zug'};
+const tkOf=s=>s==='x'?g.xt:g.tk[s[1]],lowOf=(s,t)=>s!=='x'&&t!=='x'&&tkOf(s)[t]>0&&tkOf(s)[t]<=2,NAME={...K,k:'Black',2:'2× Zug'};
 function hold(){if(human()&&!veil)return seat();const all=[...g.d.map((_,i)=>'d'+i),'x'],me=all.filter(s=>net?mine(s):s==='x'?g.humanX:g.humanD);return me.find(s=>s==='x'||+s[1]>=g.turn)||me[0]||null}
 function cards(m){
- $('all').innerHTML=['x',...g.d.map((_,i)=>'d'+i)].map(s=>`<div class="${!g.win&&seat()===s?'now':''}"><p><i style="background:${s==='x'?'#6b2fc0':DC[s[1]]}"></i>${s==='x'?'Phantom':DN[s[1]]}</p>${(s==='x'?['t','b','s','k','2']:['t','b','s']).map(t=>`<b class="k${t}${tkOf(s)[t]?'':' no'}${lowOf(s,t)?' low':''}" ${t==='2'?'style="background:#6b2fc0;color:#fff"':''} title="${NAME[t]}">${tkOf(s)[t]}</b>`).join('')}</div>`).join('');
+ $('all').innerHTML=['x',...g.d.map((_,i)=>'d'+i)].map(s=>`<div class="${!g.win&&seat()===s?'now':''}"><p><i style="background:${s==='x'?'#6b2fc0':DC[s[1]]}"></i>${s==='x'?'Phantom':DN[s[1]]}</p>${(s==='x'?['t','b','s','k','2']:g.ship?['t','b','s','x']:['t','b','s']).map(t=>`<b class="k${t}${tkOf(s)[t]?'':' no'}${lowOf(s,t)?' low':''}" ${t==='2'?'style="background:#6b2fc0;color:#fff"':''} title="${NAME[t]}">${tkOf(s)[t]}</b>`).join('')}</div>`).join('');
  const s=g.win||veil?null:hold();$('own').hidden=$('cards').hidden=!s;$('cards').textContent=$('warn').textContent='';if(!s)return;
  const my=human(),tk=tkOf(s);$('own').textContent=(my||(net?Object.values(net.seats).filter(p=>p===net.me).length<2:s==='x')?'Deine Karten':'Karten von '+DN[s[1]])+(sel!=null?': tippe auf eine umrandete':'');
- for(const t of s==='x'?['t','b','s','k','2']:['t','b','s']){const b=document.createElement('button'),n=document.createElement('b'),dz=t==='2',ok=my&&(dz?!g.dbl&&tk[2]>0&&g.round<ROUNDS-1:sel!=null&&m.some(e=>e[0]===sel&&e[1]===t));
+ for(const t of s==='x'?['t','b','s','k','2']:g.ship?['t','b','s','x']:['t','b','s']){const b=document.createElement('button'),n=document.createElement('b'),dz=t==='2',ok=my&&(dz?!g.dbl&&tk[2]>0&&g.round<ROUNDS-1:sel!=null&&m.some(e=>e[0]===sel&&e[1]===t));
   n.textContent=tk[t];b.append(NAME[t],n);b.className='k'+t+(tk[t]?'':' no')+(ok&&(!dz||dbl)?' can':'')+(lowOf(s,t)?' low':'');b.disabled=!ok;if(dz&&ok){b.style.cursor='pointer';b.setAttribute('aria-pressed',dbl)}
   b.onclick=()=>{if(dz){dbl=!dbl;paint()}else play(t)};$('cards').append(b)}
  if(s!=='x'){const w=['t','b','s'].filter(t=>tk[t]<=2).map(t=>tk[t]?`nur noch ${tk[t]}× ${NAME[t]}`:`${NAME[t]} aufgebraucht`).join(', ');if(w)$('warn').textContent='Achtung: '+w+'.'}
@@ -295,9 +304,14 @@ function paint(){
  g.d.forEach((p,i)=>{put('d'+i,p);$('d'+i).classList.toggle('now',g.turn===i&&!g.win)});$('px').classList.toggle('now',g.turn<0&&!g.win);put('px',showX()?g.x:null);put('gs',g.win?null:g.seen);
  $('route').setAttribute('d',g.win?g.hist.slice(1).map((v,k)=>{const t=g.log[k]&&g.log[k].tk,l=link(g.hist[k],v),e=l.find(e=>e[2]===t)||l[0];return e?path(e):''}).join(''):'');
  $('trail').innerHTML=Array.from({length:ROUNDS},(_,i)=>{const l=g.log[i];return`<div class="${rev(g).includes(i+1)?'r ':''}${l?'k'+l.tk:''}" title="Zug ${i+1}${l?': '+K[l.tk]:''}">${l?G[l.tk]:i+1}</div>`}).join('');
+ const im=!g.win&&showX(),L=$('last'),sr=g.log.reduce((a,l,i)=>l.at!=null?i+1:a,0),since=g.log.slice(sr).map(l=>K[l.tk]);L.hidden=!!g.win||veil;L.disabled=g.seen==null&&!im;
+ $('gs').style.opacity=im&&g.seen!=null?.75:1;
+ const nx=rev(g).find(r=>r>g.round),l1=g.seen==null?'Phantom noch nicht gesehen':`${im?'Zuletzt gesehen':'Phantom zuletzt'}: ${g.seen+1} ${MAP.N[g.seen][0]}`,l2=g.seen==null?`Zeigt sich nach Zug ${nx}`:g.round===sr?'Gerade eben gesehen!':`Zug ${sr}, seither ${since.slice(-3).join(', ')}${since.length>3?' …':''}`;
+ L.textContent=l1;const sm=document.createElement('small');sm.textContent=l2;L.append(sm);
+ if(im&&g.seen===g.x)$('gs').style.display='none';
  const tr=$('trail');tr.scrollLeft=Math.max(0,g.round*38-tr.clientWidth/2);
  $('act').textContent='';let a='',b='';
- if(g.win){a=g.win[0]==='d'?'Die Detektive gewinnen':'Das Phantom entkommt';b=g.win[1]+' Violett siehst du seinen ganzen Weg.';if(net){if(net.host===net.me){btn('Nochmals spielen','go',()=>call('start'));btn('Plätze tauschen','',()=>call('lobby'))}else b+=' Wer eröffnet hat, startet die nächste Runde.'}else{btn('Nochmals spielen','go',()=>begin(newGame(g.nd,g.humanX,g.humanD,g.few)));btn('Andere Einstellungen','',menu)}}
+ if(g.win){a=g.win[0]==='d'?'Die Detektive gewinnen':'Das Phantom entkommt';b=g.win[1]+' Violett siehst du seinen ganzen Weg.';if(net){if(net.host===net.me){btn('Nochmals spielen','go',()=>call('start'));btn('Plätze tauschen','',()=>call('lobby'))}else b+=' Wer eröffnet hat, startet die nächste Runde.'}else{btn('Nochmals spielen','go',()=>begin(newGame(g.nd,g.humanX,g.humanD,g.few,g.ship)));btn('Andere Einstellungen','',menu)}}
  else if(veil)a='Handy weitergeben';
  else if(!human()){const o=net&&net.auto.indexOf(seat())<0&&net.players.find(p=>p.id===net.seats[seat()]);a=xTurn()?`Das Phantom ${o?'('+o.name+') ':''}überlegt …`:`${DN[g.turn]} ${o?'('+o.name+') ':''}ist unterwegs …`;const l=g.log.at(-1);b=l?`Letztes Ticket des Phantoms: ${K[l.tk]}.`:'';if(o&&o.off){b+=` ${o.name} ist gerade offline.`;btn('Computer ziehen lassen','',()=>call('auto'))}}
  else if(sel!=null){a=`Nach ${sel+1} ${MAP.N[sel][0]}`;b='Womit fährst du?';btn('Zurück','',()=>{sel=null;paint()})}
@@ -322,8 +336,8 @@ function take(v){if(net&&v.rev<net.rev)return;const same=net&&v.rev===net.rev&&J
  g=v.g;veil=false;$('cover').hidden=true;if(newG){traces=false;tokInit()}if(mv&&JSON.stringify(g)!==old)next();else paint()}
 function lobby(){const h=net.host===net.me;$('lC').textContent='Code '+net.code;$('lE').textContent='';$('lP').textContent='';$('lN').textContent='';
  for(const s of['x',...DN.slice(0,net.n).map((_,i)=>'d'+i)]){const b=document.createElement('button'),i=document.createElement('i'),a=document.createElement('span'),c=document.createElement('span'),o=net.players.find(p=>p.id===net.seats[s]);i.style.background=s==='x'?'#111827':DC[s[1]];a.textContent=s==='x'?'Phantom':'Detektiv '+DN[s[1]];c.textContent=o?o.name+(o.id===net.me?' (du)':o.off?' (offline)':''):'Computer';b.append(i,a,c);b.className=o&&o.id===net.me?'me':'';b.onclick=()=>call('seat',{seat:s});$('lP').append(b)}
- if(h){const t=document.createElement('span');t.textContent='Detektive:';$('lN').append(t)}if(h){const b=document.createElement('button');b.textContent=net.few?'Karten: knapp':'Karten: normal';b.style.flexBasis='100%';b.style.order=9;b.onclick=()=>call('few');$('lN').append(b)}if(h)for(const n of[2,3,4,5]){const b=document.createElement('button');b.innerHTML=`${n}<small>${CNT(n)} Orte</small>`;b.className=n===net.n?'me':'';b.onclick=()=>call('size',{n});$('lN').append(b)}
- $('lG').hidden=!h;const free=net.players.filter(p=>!Object.values(net.seats).includes(p.id)).map(p=>p.name);$('lW').textContent=(free.length?'Noch ohne Platz: '+free.join(', ')+'. ':'')+(h?'':'Das Spiel startet, wer es eröffnet hat.')}
+ if(h){const t=document.createElement('span');t.textContent='Detektive:';$('lN').append(t)}if(h){const b=document.createElement('button');b.textContent=net.few?'Karten: knapp':'Karten: normal';b.style.flexBasis='100%';b.style.order=9;b.onclick=()=>call('few');$('lN').append(b);const c=b.cloneNode();c.textContent=net.ship?'Schiff: auch Detektive':'Schiff: klassisch, nur Phantom';c.onclick=()=>call('ship');$('lN').append(c)}if(h)for(const n of[2,3,4,5]){const b=document.createElement('button');b.innerHTML=`${n}<small>${CNT(n)} Orte</small>`;b.className=n===net.n?'me':'';b.onclick=()=>call('size',{n});$('lN').append(b)}
+ $('lG').hidden=!h;const free=net.players.filter(p=>!Object.values(net.seats).includes(p.id)).map(p=>p.name);$('lW').textContent=(free.length?'Noch ohne Platz: '+free.join(', ')+'. ':'')+(h?'':`Karten: ${net.few?'knapp':'normal'}. Schiff: ${net.ship?'auch Detektive':'nur Phantom'}. Das Spiel startet, wer es eröffnet hat.`)}
 function leave(m=''){sess=net=g=null;clearTimeout(pollT);LS.set('phSess',null);history.replaceState(null,'',location.pathname);menu();$('oErr').textContent=m}
 function leaveAsk(){$('msg').textContent='Spiel verlassen?';$('sub').textContent='Nach kurzer Zeit kann der Computer deinen Platz übernehmen.';$('act').textContent='';btn('Verlassen','go',()=>leave());btn('Bleiben','',paint)}
 $('oNew').onclick=()=>enter('new',{});$('oJoin').onclick=()=>enter('join',{code:$('cd').value.trim()});$('lG').onclick=()=>call('start');$('lX').onclick=()=>leave();
