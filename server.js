@@ -8,10 +8,10 @@ const adj=MAP.N.map(()=>[]);
 MAP.E.forEach(([a,b,t])=>{adj[a].push([b,t]);adj[b].push([a,t])});
 const DIST=MAP.N.map((_,s)=>{const d=Array(MAP.N.length).fill(99);d[s]=0;const q=[s];for(const u of q)for(const[v,t]of adj[u])if(t!=='x'&&d[v]>d[u]+1){d[v]=d[u]+1;q.push(v)}return d});
 const rnd=n=>Math.floor(Math.random()*n);
-function newGame(nd,humanX,humanD){
+function newGame(nd,humanX,humanD,few){
   const pos=[];while(pos.length<nd+1){const p=rnd(MAP.N.length);if(pos.every(q=>DIST[p][q]>=(pos.length===nd?3:2)))pos.push(p)}
   const x=pos.pop();
-  return{v:1,nd,humanX,humanD,round:0,turn:-1,x,seen:null,log:[],tk:pos.map(()=>({t:10,b:8,s:4})),d:pos,xt:{t:4,b:3,s:3,k:nd,2:2},dbl:0,
+  return{v:1,few:!!few,nd,humanX,humanD,round:0,turn:-1,x,seen:null,log:[],tk:pos.map(()=>(few?{t:8,b:6,s:3}:{t:10,b:8,s:4})),d:pos,xt:{t:4,b:3,s:3,k:nd,2:2},dbl:0,
     poss:MAP.N.map((_,i)=>i).filter(i=>!pos.includes(i)),hist:[x],win:null};
 }
 /* Züge: [ziel, ticket]. ticket k = Black */
@@ -81,7 +81,7 @@ const valid=(r,s)=>s==='x'||(/^d[0-4]$/.test(s)&&+s[1]<r.n);
 function person(r,name){if(r.p.length>=12)throw new Bad('Das Spiel ist voll.');const p={id:++r.ids,tok:crypto.randomBytes(16).toString('hex'),name:clean(name),at:Date.now()};r.p.push(p);r.rev++;return p}
 /* Was dieser Spieler sehen darf. Der Standort des Phantoms geht nur an das Phantom selbst. */
 function view(r,p){
-  const now=Date.now(),v={code:r.code,rev:r.rev,me:p.id,host:r.p[0].id,n:r.n,seats:r.seats,auto:Object.keys(r.auto),
+  const now=Date.now(),v={code:r.code,rev:r.rev,me:p.id,host:r.p[0].id,n:r.n,few:!!r.few,seats:r.seats,auto:Object.keys(r.auto),
     players:r.p.map(q=>({id:q.id,name:q.name,off:now-q.at>OFF})),g:null};
   if(r.g){const{x,hist,...pub}=r.g;v.g=(r.g.win||r.seats.x===p.id)?r.g:pub}
   return v;
@@ -103,7 +103,8 @@ const api={
     if(r.seats[s]===p.id)delete r.seats[s];else if(r.seats[s])throw new Bad('Dieser Platz ist schon besetzt.');
     else{for(const k in r.seats)if(r.seats[k]===p.id&&(s==='x'||k==='x'))delete r.seats[k];r.seats[s]=p.id}r.rev++;return view(r,p)},
   size(b,r,p){host(r,p);if(r.g)throw new Bad('Das Spiel läuft schon.');const n=+b.n;if(![2,3,4,5].includes(n))throw new Bad('Ungültige Anzahl.');r.n=n;for(const k in r.seats)if(!valid(r,k))delete r.seats[k];r.rev++;return view(r,p)},
-  start(b,r,p){host(r,p);if(r.g&&!r.g.win)throw new Bad('Das Spiel läuft schon.');r.g=newGame(r.n,true,true);r.auto={};r.rev++;step(r);return view(r,p)},
+  few(b,r,p){host(r,p);if(r.g)throw new Bad('Das Spiel läuft schon.');r.few=!r.few;r.rev++;return view(r,p)},
+  start(b,r,p){host(r,p);if(r.g&&!r.g.win)throw new Bad('Das Spiel läuft schon.');r.g=newGame(r.n,true,true,r.few);r.auto={};r.rev++;step(r);return view(r,p)},
   lobby(b,r,p){host(r,p);clearTimeout(r.timer);r.g=null;r.auto={};r.rev++;return view(r,p)},
   move(b,r,p){const g=r.g;if(!g||g.win)throw new Bad('Es läuft kein Spiel.');if(b.rev!==r.rev)throw new Bad('Das Spiel ist schon weiter.',409);const s=seatNow(r);if(r.seats[s]!==p.id)throw new Bad('Du bist nicht dran.');
     const to=b.to,tk=b.tk;if(!(g.turn<0?xMoves(g):dMoves(g,g.turn)).some(m=>m[0]===to&&m[1]===tk))throw new Bad('Dieser Zug geht nicht.');

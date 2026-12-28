@@ -20,6 +20,7 @@ header h1{font-size:23px;flex:1;white-space:nowrap}claude-share{--claude-color:#
 #trail div{flex:1 0 34px;height:34px;border:1.5px solid var(--line);border-radius:6px;display:grid;place-items:center;font:700 15px "Barlow Condensed",sans-serif;white-space:nowrap}
 #trail .r{border:2.5px solid var(--ink);border-radius:17px}
 .kt{background:var(--t)!important;color:#1b1500!important}.kb{background:#1f6fd1!important;color:#fff!important}.ks{background:#d8232a!important;color:#fff!important}.kk{background:#111827!important;color:#fff!important}
+@media(max-width:380px){header h1{font-size:19px}}
 </style>
 <header><h1>Phantom von Zürich</h1><button id="bRules">Regeln</button><button id="bNew">Neu</button></header>
 <div id="trail" aria-label="Fahrtentafel des Phantoms"></div>
@@ -43,8 +44,17 @@ main{flex:1;position:relative;overflow:hidden;background:var(--land)}
 <div id="zoom"><button id="zi" aria-label="Näher">+</button><button id="zo" aria-label="Weiter weg">−</button><button id="za" aria-label="Ganze Karte">⤢</button><button id="zf" aria-label="Zur aktiven Figur">◎</button></div></main>
 <style>
 #panel{padding:10px 14px 14px;background:var(--panel);border-top:1px solid var(--line);min-height:142px;flex:none}
-#panel .in{max-width:760px;margin:auto}#msg{font-size:25px}#sub{margin:2px 0 8px;font-size:15px}
-.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.chip{border-radius:6px;padding:5px 10px;font-weight:600;font-size:15px}.chip.no{opacity:.35}.on{outline:3px solid #ff8a00}
+#panel .in{max-width:760px;margin:auto}#msg{font-size:25px}#sub{margin:2px 0 6px;font-size:15px}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.on{outline:3px solid #ff8a00}
+#all{display:flex;gap:4px;overflow-x:auto;padding:5px 6px;background:var(--panel);border-top:1px solid var(--line);flex:none;scrollbar-width:none;justify-content:safe center}
+#all div{flex:none;border:1.5px solid var(--line);border-radius:8px;padding:2px 3px 4px;text-align:center;font-size:13px;font-weight:600;line-height:1.3}#all div.now{border-color:#ff8a00;box-shadow:0 0 0 1.5px #ff8a00}
+#all p{margin:0 0 2px;white-space:nowrap}#all p i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}#all b{display:inline-block;min-width:18px;padding:1px 2px;margin:0 1px;border-radius:4px;font-size:14px;line-height:1.3}
+#all b.no{opacity:.35;text-decoration:line-through}#all b.low{outline:2px solid #ff8a00}
+#bar{display:flex;align-items:center;gap:8px;margin-bottom:6px}#own{font-size:14px;font-weight:600;margin:0;flex:1}#act:empty{display:none}#cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,116px);gap:7px}
+#cards button{padding:5px 2px 4px;min-height:58px;border-radius:6px;font-size:13px;line-height:1.15;cursor:default;-webkit-mask:radial-gradient(circle 6px at 0 50%,#0000 97%,#000) 0/51% 100% no-repeat,radial-gradient(circle 6px at 100% 50%,#0000 97%,#000) 100%/51% 100% no-repeat;mask:radial-gradient(circle 6px at 0 50%,#0000 97%,#000) 0/51% 100% no-repeat,radial-gradient(circle 6px at 100% 50%,#0000 97%,#000) 100%/51% 100% no-repeat}
+#cards b{display:block;font:700 25px/1.1 "Barlow Condensed",Barlow,sans-serif}#cards .k2{background:#6b2fc0;color:#fff}#cards .no{opacity:.3}#cards .no b{text-decoration:line-through}
+#cards .can{cursor:pointer;box-shadow:inset 0 0 0 4px #ff8a00}#cards .low b::after{content:" !"}
+#warn{margin:6px 0 0;font-size:14px;font-weight:600;color:light-dark(#b23c00,#ffb066)}#warn:empty{display:none}
 #cover{position:fixed;inset:0;background:var(--blue);color:#fff;overflow:auto;display:grid;place-items:center;padding:20px;z-index:5}
 #cover>div{width:100%;max-width:440px}#cover h2{font-size:46px}#cover p{margin:10px 0 18px;font-size:17px}
 #cover fieldset{border:0;padding:0;margin:0 0 18px}#cover legend{font-weight:600;padding:0 0 8px}
@@ -57,7 +67,8 @@ main{flex:1;position:relative;overflow:hidden;background:var(--land)}
 #lP button{display:flex;width:100%;align-items:center;gap:10px;margin-bottom:8px;background:#fff2;color:#fff;text-align:left;min-height:50px}#lP button.me{background:#fff;color:#0a2c5c}#lP i{width:26px;height:26px;border-radius:50%;border:2px solid #fff;flex:none}#lP span:last-child{margin-left:auto}#lP{margin:10px 0 14px}#lN button{background:#fff2;color:#fff;flex:1}#lN button.me{background:#fff;color:#0a2c5c}
 dialog{border:0;border-radius:12px;max-width:560px;padding:20px;background:var(--panel);color:var(--ink);max-height:86dvh;overflow:auto}dialog::backdrop{background:#0009}dialog h2{font-size:30px}dialog li{margin:6px 0}dialog ul{padding-left:20px}
 </style>
-<section id="panel" aria-live="polite"><div class="in"><h2 id="msg"></h2><p id="sub"></p><div class="row" id="act"></div></div></section>
+<div id="all" aria-label="Karten aller Spieler"></div>
+<section id="panel" aria-live="polite"><div class="in"><h2 id="msg"></h2><p id="sub"></p><div id="bar"><p id="own"></p><div class="row" id="act"></div></div><div id="cards"></div><p id="warn"></p></div></section>
 <div id="cover"><div id="setup"><h2>Phantom von Zürich</h2><p>Eine Person flieht verdeckt durch die Stadt, die anderen jagen sie.</p>
 <div id="net" hidden><label class="tx">Dein Name<input id="nm" maxlength="16" autocomplete="nickname"></label><button class="go" id="oNew">Spiel für mehrere Handys eröffnen</button>
 <label class="tx">Code vom Spiel<input id="cd" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><button class="go" id="oJoin">Mitspielen</button><p class="er" id="oErr" role="alert"></p><h3>Oder auf einem Handy</h3></div>
@@ -66,6 +77,7 @@ dialog{border:0;border-radius:12px;max-width:560px;padding:20px;background:var(-
 <label><input type="radio" name="m" value="d">Wir sind die Detektive, Computer flieht</label>
 <label><input type="radio" name="m" value="x">Ich bin das Phantom, Computer jagt</label></fieldset>
 <fieldset><legend>Wie viele Detektive? (3 ist ausgeglichen)</legend><div id="cnt"><label><input type="radio" name="n" value="2">2</label><label><input type="radio" name="n" value="3" checked>3</label><label><input type="radio" name="n" value="4">4</label><label><input type="radio" name="n" value="5">5</label></div></fieldset>
+<label><input type="checkbox" id="few">Knappe Karten (schwerer für die Detektive)</label>
 <button class="go" id="start">Neues Spiel</button><button class="alt" id="resume" hidden>Letztes Spiel weiterspielen</button></div>
 <div id="lob" hidden><h2 id="lC"></h2><p>Schick den Link an deine Freunde oder sag ihnen den Code. Tippe auf einen Platz, um ihn zu nehmen oder freizugeben. Freie Plätze spielt der Computer.</p>
 <button class="go" id="lS">Link teilen</button><div id="lP"></div><div id="lN" class="row"></div><p id="lW"></p><button class="go" id="lG">Los geht’s</button><button class="alt" id="lX">Verlassen</button><p class="er" id="lE" role="alert"></p></div>
@@ -74,7 +86,7 @@ dialog{border:0;border-radius:12px;max-width:560px;padding:20px;background:var(-
 <li>Das Phantom zieht zuerst und verdeckt. Alle sehen nur, welches Ticket es benutzt hat.</li>
 <li>Nach Zug 3, 8, 13, 18 und 22 muss es sich zeigen (runde Felder in der Leiste oben).</li>
 <li>Danach zieht jeder Detektiv ein Feld weit. Zwei Detektive dürfen nicht am selben Ort stehen.</li>
-<li>Jeder Detektiv hat 10 Taxi-, 8 Tram- und 4 S-Bahn-Tickets. Verbrauchte Tickets bekommt das Phantom.</li>
+<li>Jede Fahrt kostet eine Karte. Jeder Detektiv hat 10 Taxi, 8 Tram/Bus und 4 S-Bahn, bei «knapp» nur 8, 6 und 3. Nachschub gibt es nicht. Verbrauchte Karten bekommt das Phantom.</li>
 <li>Das Black Ticket verrät das Verkehrsmittel nicht und gilt als einziges fürs Schiff. Mit dem Doppelzug fährt das Phantom zweimal hintereinander.</li>
 <li>Die Detektive gewinnen, wenn einer auf dem Feld des Phantoms landet oder es nicht mehr weg kann. Das Phantom gewinnt nach 22 Zügen oder wenn kein Detektiv mehr fahren kann.</li>
 <li>«Spuren» färbt alle Orte violett, an denen das Phantom sein könnte.</li></ul>
@@ -88,10 +100,10 @@ const adj=MAP.N.map(()=>[]);
 MAP.E.forEach(([a,b,t])=>{adj[a].push([b,t]);adj[b].push([a,t])});
 const DIST=MAP.N.map((_,s)=>{const d=Array(MAP.N.length).fill(99);d[s]=0;const q=[s];for(const u of q)for(const[v,t]of adj[u])if(t!=='x'&&d[v]>d[u]+1){d[v]=d[u]+1;q.push(v)}return d});
 const rnd=n=>Math.floor(Math.random()*n);
-function newGame(nd,humanX,humanD){
+function newGame(nd,humanX,humanD,few){
   const pos=[];while(pos.length<nd+1){const p=rnd(MAP.N.length);if(pos.every(q=>DIST[p][q]>=(pos.length===nd?3:2)))pos.push(p)}
   const x=pos.pop();
-  return{v:1,nd,humanX,humanD,round:0,turn:-1,x,seen:null,log:[],tk:pos.map(()=>({t:10,b:8,s:4})),d:pos,xt:{t:4,b:3,s:3,k:nd,2:2},dbl:0,
+  return{v:1,few:!!few,nd,humanX,humanD,round:0,turn:-1,x,seen:null,log:[],tk:pos.map(()=>(few?{t:8,b:6,s:3}:{t:10,b:8,s:4})),d:pos,xt:{t:4,b:3,s:3,k:nd,2:2},dbl:0,
     poss:MAP.N.map((_,i)=>i).filter(i=>!pos.includes(i)),hist:[x],win:null};
 }
 /* Züge: [ziel, ticket]. ticket k = Black */
@@ -206,7 +218,7 @@ function hand(){veil=true;sel=null;dbl=false;save();if(xTurn()&&!xMoves(g).lengt
 $('hB').onclick=()=>{veil=false;$('cover').hidden=true;next()};
 function begin(s){g=s;traces=false;veil=false;$('cover').hidden=true;tokInit();if(g.humanX&&g.humanD)hand();else next()}
 const val=n=>document.querySelector(`input[name=${n}]:checked`).value;
-$('start').onclick=()=>{const m=val('m');begin(newGame(+val('n'),m!=='d',m!=='x'))};
+$('start').onclick=()=>{const m=val('m');begin(newGame(+val('n'),m!=='d',m!=='x',$('few').checked))};
 $('resume').onclick=()=>{const s=load();if(s)begin(s)};
 function menu(){clearTimeout(timer);save();$('lob').hidden=true;$('setup').hidden=false;$('hand').hidden=true;$('cover').hidden=false;$('resume').hidden=!load()}
 $('bNew').onclick=()=>net?leaveAsk():menu();$('bRules').onclick=()=>$('rules').showModal();$('rClose').onclick=()=>$('rules').close();
@@ -214,7 +226,18 @@ $('bNew').onclick=()=>net?leaveAsk():menu();$('bRules').onclick=()=>$('rules').s
 function tokInit(){$('toks').innerHTML=g.d.map((_,i)=>`<g class="tok" id="d${i}"><circle r="19" fill="${DC[i]}" stroke="#fff" stroke-width="3.5"/><text y="7">${i+1}</text></g>`).join('')+`<g class="tok" id="gs"><circle r="17" fill="none" stroke="#b26bff" stroke-width="5" stroke-dasharray="7 5"/></g><g class="tok" id="px"><path d="M-21 21C-20 4-11 1 0 1S20 4 21 21Z" fill="#111827" stroke="#fff" stroke-width="3"/><circle cy="-6" r="9" fill="#f0c9a4" stroke="#fff" stroke-width="2"/><path d="M-20-9H20V-13H12L9-25H-9L-12-13H-20Z" fill="#6b2fc0" stroke="#fff" stroke-width="2.5"/></g>`}
 const put=(id,i)=>{const e=$(id);e.style.display=i==null?'none':'';if(i!=null)e.style.transform=`translate(${MAP.N[i][1]}px,${MAP.N[i][2]}px)`};
 const btn=(txt,cls,fn)=>{const b=document.createElement('button');b.textContent=txt;b.className=cls;b.onclick=fn;$('act').append(b)};
-const chip=(txt,cls)=>{const b=document.createElement('span');b.textContent=txt;b.className='chip '+cls;$('act').append(b)};
+/* Karten: alle sehen die Karten von allen, wie auf dem Tisch */
+const tkOf=s=>s==='x'?g.xt:g.tk[s[1]],lowOf=(s,t)=>s!=='x'&&tkOf(s)[t]>0&&tkOf(s)[t]<=2,NAME={...K,k:'Black',2:'2× Zug'};
+function hold(){if(human()&&!veil)return seat();const all=[...g.d.map((_,i)=>'d'+i),'x'],me=all.filter(s=>net?mine(s):s==='x'?g.humanX:g.humanD);return me.find(s=>s==='x'||+s[1]>=g.turn)||me[0]||null}
+function cards(m){
+ $('all').innerHTML=['x',...g.d.map((_,i)=>'d'+i)].map(s=>`<div class="${!g.win&&seat()===s?'now':''}"><p><i style="background:${s==='x'?'#6b2fc0':DC[s[1]]}"></i>${s==='x'?'Phantom':DN[s[1]]}</p>${(s==='x'?['t','b','s','k','2']:['t','b','s']).map(t=>`<b class="k${t}${tkOf(s)[t]?'':' no'}${lowOf(s,t)?' low':''}" ${t==='2'?'style="background:#6b2fc0;color:#fff"':''} title="${NAME[t]}">${tkOf(s)[t]}</b>`).join('')}</div>`).join('');
+ const s=g.win||veil?null:hold();$('own').hidden=$('cards').hidden=!s;$('cards').textContent=$('warn').textContent='';if(!s)return;
+ const my=human(),tk=tkOf(s);$('own').textContent=(my||(net?Object.values(net.seats).filter(p=>p===net.me).length<2:s==='x')?'Deine Karten':'Karten von '+DN[s[1]])+(sel!=null?': tippe auf eine umrandete':'');
+ for(const t of s==='x'?['t','b','s','k','2']:['t','b','s']){const b=document.createElement('button'),n=document.createElement('b'),dz=t==='2',ok=my&&(dz?!g.dbl&&tk[2]>0&&g.round<ROUNDS-1:sel!=null&&m.some(e=>e[0]===sel&&e[1]===t));
+  n.textContent=tk[t];b.append(NAME[t],n);b.className='k'+t+(tk[t]?'':' no')+(ok&&(!dz||dbl)?' can':'')+(lowOf(s,t)?' low':'');b.disabled=!ok;if(dz&&ok){b.style.cursor='pointer';b.setAttribute('aria-pressed',dbl)}
+  b.onclick=()=>{if(dz){dbl=!dbl;paint()}else play(t)};$('cards').append(b)}
+ if(s!=='x'){const w=['t','b','s'].filter(t=>tk[t]<=2).map(t=>tk[t]?`nur noch ${tk[t]}× ${NAME[t]}`:`${NAME[t]} aufgebraucht`).join(', ');if(w)$('warn').textContent='Achtung: '+w+'.'}
+}
 function paint(){
  const m=moves(),can=new Set(m.map(e=>e[0]));
  nds.forEach((n,i)=>{const c=can.has(i);n.classList.toggle('can',c);n.classList.toggle('sel',sel===i);n.classList.toggle('poss',traces&&!g.win&&g.poss.includes(i));if(c){n.setAttribute('tabindex','0');n.setAttribute('role','button');n.setAttribute('aria-label',MAP.N[i][0])}else for(const a of['tabindex','role','aria-label'])n.removeAttribute(a)});
@@ -223,16 +246,14 @@ function paint(){
  $('trail').innerHTML=Array.from({length:ROUNDS},(_,i)=>{const l=g.log[i];return`<div class="${REVEAL.includes(i+1)?'r ':''}${l?'k'+l.tk:''}" title="Zug ${i+1}${l?': '+K[l.tk]:''}">${l?G[l.tk]:i+1}</div>`}).join('');
  const tr=$('trail');tr.scrollLeft=Math.max(0,g.round*38-tr.clientWidth/2);
  $('act').textContent='';let a='',b='';
- if(g.win){a=g.win[0]==='d'?'Die Detektive gewinnen':'Das Phantom entkommt';b=g.win[1]+' Violett siehst du seinen ganzen Weg.';if(net){if(net.host===net.me){btn('Nochmals spielen','go',()=>call('start'));btn('Plätze tauschen','',()=>call('lobby'))}else b+=' Wer eröffnet hat, startet die nächste Runde.'}else{btn('Nochmals spielen','go',()=>begin(newGame(g.nd,g.humanX,g.humanD)));btn('Andere Einstellungen','',menu)}}
+ if(g.win){a=g.win[0]==='d'?'Die Detektive gewinnen':'Das Phantom entkommt';b=g.win[1]+' Violett siehst du seinen ganzen Weg.';if(net){if(net.host===net.me){btn('Nochmals spielen','go',()=>call('start'));btn('Plätze tauschen','',()=>call('lobby'))}else b+=' Wer eröffnet hat, startet die nächste Runde.'}else{btn('Nochmals spielen','go',()=>begin(newGame(g.nd,g.humanX,g.humanD,g.few)));btn('Andere Einstellungen','',menu)}}
  else if(veil)a='Handy weitergeben';
  else if(!human()){const o=net&&net.auto.indexOf(seat())<0&&net.players.find(p=>p.id===net.seats[seat()]);a=xTurn()?`Das Phantom ${o?'('+o.name+') ':''}überlegt …`:`${DN[g.turn]} ${o?'('+o.name+') ':''}ist unterwegs …`;const l=g.log.at(-1);b=l?`Letztes Ticket des Phantoms: ${K[l.tk]}.`:'';if(o&&o.off){b+=` ${o.name} ist gerade offline.`;btn('Computer ziehen lassen','',()=>call('auto'))}}
- else if(sel!=null){a='Nach '+MAP.N[sel][0];b='Ticket wählen, dann fährst du los.';m.filter(e=>e[0]===sel).forEach(([,t])=>btn(K[t],'k'+t,()=>play(t)));btn('Zurück','',()=>{sel=null;paint()})}
- else{const x=xTurn(),tk=x?g.xt:g.tk[g.turn];a=x?(g.dbl===1?'Phantom: zweiter Zug':'Phantom ist dran'):`${DN[g.turn]} (${g.turn+1}) ist dran`;
-  b=`Du bist bei ${MAP.N[cur()][0]}. Tippe auf ein oranges Ziel.`+(x&&REVEAL.includes(g.round+1)?' Nach diesem Zug wirst du gesehen!':'');
-  for(const t of x?['t','b','s','k']:['t','b','s'])chip(`${t==='k'?'Black':K[t]} ${tk[t]}`,'k'+t+(tk[t]?'':' no'));
-  if(x&&!g.dbl&&g.xt[2]>0&&g.round<ROUNDS-1)btn(`Doppelzug (${g.xt[2]})`,dbl?'on':'',()=>{dbl=!dbl;paint()})}
+ else if(sel!=null){a='Nach '+MAP.N[sel][0];b='Womit fährst du?';btn('Zurück','',()=>{sel=null;paint()})}
+ else{const x=xTurn();a=x?(g.dbl===1?'Phantom: zweiter Zug':'Phantom ist dran'):`${DN[g.turn]} (${g.turn+1}) ist dran`;
+  b=`Du bist bei ${MAP.N[cur()][0]}. Tippe auf ein oranges Ziel.`+(x&&REVEAL.includes(g.round+1)?' Nach diesem Zug wirst du gesehen!':'')+(dbl?' Doppelzug ist gewählt.':'')}
  if(!g.win&&!veil&&sel==null&&(human()||net))btn('Spuren',traces?'on':'',()=>{traces=!traces;paint()});
- $('msg').textContent=a;$('sub').textContent=b;
+ $('msg').textContent=a;$('sub').textContent=b;cards(m);
 }
 /* Mehrere Handys: der Server führt das Spiel, hier wird nur angezeigt und getippt */
 let busy=false,pollT=0,sess=null;
@@ -250,7 +271,7 @@ function take(v){if(net&&v.rev<net.rev)return;const same=net&&v.rev===net.rev&&J
  g=v.g;veil=false;$('cover').hidden=true;if(newG){traces=false;tokInit()}if(mv&&JSON.stringify(g)!==old)next();else paint()}
 function lobby(){const h=net.host===net.me;$('lC').textContent='Code '+net.code;$('lE').textContent='';$('lP').textContent='';$('lN').textContent='';
  for(const s of['x',...DN.slice(0,net.n).map((_,i)=>'d'+i)]){const b=document.createElement('button'),i=document.createElement('i'),a=document.createElement('span'),c=document.createElement('span'),o=net.players.find(p=>p.id===net.seats[s]);i.style.background=s==='x'?'#111827':DC[s[1]];a.textContent=s==='x'?'Phantom':'Detektiv '+DN[s[1]];c.textContent=o?o.name+(o.id===net.me?' (du)':o.off?' (offline)':''):'Computer';b.append(i,a,c);b.className=o&&o.id===net.me?'me':'';b.onclick=()=>call('seat',{seat:s});$('lP').append(b)}
- if(h){const t=document.createElement('span');t.textContent='Detektive:';$('lN').append(t)}if(h)for(const n of[2,3,4,5]){const b=document.createElement('button');b.textContent=n;b.className=n===net.n?'me':'';b.onclick=()=>call('size',{n});$('lN').append(b)}
+ if(h){const t=document.createElement('span');t.textContent='Detektive:';$('lN').append(t)}if(h){const b=document.createElement('button');b.textContent=net.few?'Karten: knapp':'Karten: normal';b.style.flexBasis='100%';b.style.order=9;b.onclick=()=>call('few');$('lN').append(b)}if(h)for(const n of[2,3,4,5]){const b=document.createElement('button');b.textContent=n;b.className=n===net.n?'me':'';b.onclick=()=>call('size',{n});$('lN').append(b)}
  $('lG').hidden=!h;const free=net.players.filter(p=>!Object.values(net.seats).includes(p.id)).map(p=>p.name);$('lW').textContent=(free.length?'Noch ohne Platz: '+free.join(', ')+'. ':'')+(h?'':'Das Spiel startet, wer es eröffnet hat.')}
 function leave(m=''){sess=net=g=null;clearTimeout(pollT);LS.set('phSess',null);history.replaceState(null,'',location.pathname);menu();$('oErr').textContent=m}
 function leaveAsk(){$('msg').textContent='Spiel verlassen?';$('sub').textContent='Nach kurzer Zeit kann der Computer deinen Platz übernehmen.';$('act').textContent='';btn('Verlassen','go',()=>leave());btn('Bleiben','',paint)}
